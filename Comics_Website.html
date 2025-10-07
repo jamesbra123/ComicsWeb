@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComicVerse - Stream Your Favorite Comics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+
+        /* Header */
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s ease;
+            transition: all 0.3s ease;
+        }
+
+        .header-hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4d9de0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s ease infinite;
+        }
+
+        @keyframes rainbow {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(360deg); }
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .publish-btn {
+            background: linear-gradient(45deg, #6bcf7f, #4d9de0);
+            padding: 10px 25px;
+            border-radius: 25px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(107, 207, 127, 0.4);
+        }
+
+        .publish-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(107, 207, 127, 0.6);
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: #ffd93d;
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 22px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .cta-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+
+        /* Categories */
+        .categories {
+            padding: 50px;
+            text-align: center;
+        }
+
+        .categories h2 {
+            font-size: 42px;
+            margin-bottom: 40px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px) rotate(2deg);
+            border-color: #ffd93d;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Comic Grid */
+        .comic-section {
+            padding: 50px;
+        }
+
+        .comic-section h2 {
+            font-size: 42px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .comic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .comic-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .comic-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .comic-img {
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .comic-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .comic-img::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .comic-info {
+            padding: 20px;
+        }
+
+        .comic-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .comic-genre {
+            color: #ffd93d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .comic-rating {
+            color: #6bcf7f;
+            font-size: 16px;
+        }
+
+        .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s;
+            font-size: 30px;
+            color: #667eea;
+        }
+
+        .comic-card:hover .play-btn {
+            opacity: 1;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.4);
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .footer-hidden {
+            opacity: 0;
+            transform: translateY(100%);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+            color: #ff6b6b;
+        }
+
+        .modal h2 {
+            margin-bottom: 25px;
+            font-size: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 16px;
+        }
+
+        .form-group input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .file-upload-area {
+            width: 100%;
+            padding: 30px;
+            border: 3px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .file-upload-area:hover {
+            border-color: #ffd93d;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .file-upload-area.dragover {
+            border-color: #6bcf7f;
+            background: rgba(107, 207, 127, 0.2);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #ffd93d;
+            font-size: 14px;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+        }
+
+        /* Comic Page Styles */
+        .comic-page {
+            display: none;
+            padding: 50px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .comic-page.active {
+            display: block;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .comic-detail {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+        }
+
+        .comic-cover {
+            width: 100%;
+            height: 500px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 100px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .comic-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .comic-details h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .comic-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .comic-description {
+            line-height: 1.8;
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .read-btn {
+            background: linear-gradient(45deg, #6bcf7f, #4d9de0);
+            color: white;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(107, 207, 127, 0.4);
+        }
+
+        .read-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(107, 207, 127, 0.6);
+        }
+
+        /* Reader Styles */
+        .comic-reader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .comic-reader.active {
+            display: block;
+        }
+
+        .exit-reader-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 1001;
+            transition: all 0.3s;
+            opacity: 0.7;
+            backdrop-filter: blur(10px);
+        }
+
+        .exit-reader-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            opacity: 1;
+        }
+
+        .comic-pages {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .comic-page-img {
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            max-height: 90vh;
+            margin-bottom: 20px;
+            object-fit: contain;
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 1001;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .scroll-indicator.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* My Comics Section */
+        .my-comics-section {
+            padding: 50px;
+            text-align: center;
+        }
+
+        .my-comics-section h2 {
+            font-size: 42px;
+            margin-bottom: 40px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .empty-state h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-bottom: 25px;
+        }
+
+        /* Storage Status */
+        .storage-status {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+    <div class="storage-status" id="storageStatus">💾 Loading...</div>
+
+    <header id="mainHeader">
+        <div class="logo">ComicVerse</div>
+        <nav>
+            <ul>
+                <li><a href="#home" onclick="showHome()">Home</a></li>
+                <li><a href="#browse" onclick="showBrowse()">Browse</a></li>
+                <li><a href="#my-comics" onclick="showMyComics()">My Comics</a></li>
+                <li><button class="publish-btn" onclick="openPublishModal()">📝 Publish Comic</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="heroSection">
+        <h1>Welcome to ComicVerse</h1>
+        <p>Stream thousands of comics, manga, and graphic novels</p>
+        <button class="cta-btn" onclick="scrollToComics()">Start Reading</button>
+    </section>
+
+    <div id="homePage">
+        <section class="categories">
+            <h2>Browse by Genre</h2>
+            <div class="category-grid">
+                <div class="category-card" onclick="filterComics('action')">
+                    <div class="category-icon">⚔️</div>
+                    <h3>Action</h3>
+                </div>
+                <div class="category-card" onclick="filterComics('romance')">
+                    <div class="category-icon">💖</div>
+                    <h3>Romance</h3>
+                </div>
+                <div class="category-card" onclick="filterComics('fantasy')">
+                    <div class="category-icon">🔮</div>
+                    <h3>Fantasy</h3>
+                </div>
+                <div class="category-card" onclick="filterComics('scifi')">
+                    <div class="category-icon">🚀</div>
+                    <h3>Sci-Fi</h3>
+                </div>
+                <div class="category-card" onclick="filterComics('comedy')">
+                    <div class="category-icon">😂</div>
+                    <h3>Comedy</h3>
+                </div>
+                <div class="category-card" onclick="filterComics('horror')">
+                    <div class="category-icon">👻</div>
+                    <h3>Horror</h3>
+                </div>
+            </div>
+        </section>
+
+        <section class="comic-section" id="comics">
+            <h2>Popular Comics</h2>
+            <div class="comic-grid" id="comicGrid"></div>
+        </section>
+    </div>
+
+    <div id="myComicsPage" class="comic-section" style="display: none;">
+        <h2>My Published Comics</h2>
+        <div class="comic-grid" id="myComicsGrid"></div>
+    </div>
+
+    <div id="comicPage" class="comic-page"></div>
+
+    <div id="comicReader" class="comic-reader"></div>
+
+    <!-- Publish Modal -->
+    <div id="publishModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closePublishModal()">&times;</span>
+            <h2>Publish Your Comic</h2>
+            <form onsubmit="publishComic(event)">
+                <div class="form-group">
+                    <label>Comic Title</label>
+                    <input type="text" id="comicTitle" placeholder="Enter comic title" required>
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <select id="comicGenre" required>
+                        <option value="">Select genre</option>
+                        <option value="Action">Action</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Horror">Horror</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Thumbnail Image</label>
+                    <div class="file-upload-area" id="thumbnailUploadArea" onclick="document.getElementById('thumbnailInput').click()">
+                        <div class="upload-icon">📁</div>
+                        <p>Click to upload thumbnail image</p>
+                        <p class="file-name" id="thumbnailFileName">No file selected</p>
+                    </div>
+                    <input type="file" id="thumbnailInput" accept="image/*" style="display: none;" onchange="handleThumbnailUpload(event)">
+                </div>
+                <div class="form-group">
+                    <label>Comic Pages (Images)</label>
+                    <div class="file-upload-area" id="pagesUploadArea" onclick="document.getElementById('pagesInput').click()">
+                        <div class="upload-icon">📚</div>
+                        <p>Click to upload comic pages (images only)</p>
+                        <p class="file-name" id="pagesFileName">No files selected</p>
+                    </div>
+                    <input type="file" id="pagesInput" accept="image/*" multiple style="display: none;" onchange="handlePagesUpload(event)">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="comicDescription" rows="4" placeholder="Describe your comic..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Publish Comic 🚀</button>
+            </form>
+        </div>
+    </div>
+
+    <footer id="mainFooter">
+        <p>&copy; 2025 ComicVerse. All rights reserved. Happy Reading! 📚</p>
+    </footer>
+
+    <script>
+        // ===== FIXED STORAGE SYSTEM =====
+        const STORAGE_KEY = 'comicverse_data';
+        let comics = [];
+        let currentFilter = 'all';
+        let thumbnailFile = null;
+        let pageFiles = [];
+
+        // Initialize comics from localStorage
+        function loadComicsFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    comics = JSON.parse(saved);
+                    updateStorageStatus('✅ Loaded ' + comics.length + ' comics');
+                    console.log('Loaded comics from storage:', comics);
+                } else {
+                    // Load default comics if no saved data
+                    comics = getDefaultComics();
+                    saveComicsToStorage();
+                    updateStorageStatus('🆕 Created new storage');
+                }
+            } catch (error) {
+                console.error('Error loading comics:', error);
+                comics = getDefaultComics();
+                updateStorageStatus('❌ Error loading, using defaults');
+            }
+        }
+
+        // Save comics to localStorage
+        function saveComicsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(comics));
+                updateStorageStatus('💾 Saved ' + comics.length + ' comics');
+                console.log('Saved comics to storage:', comics);
+                return true;
+            } catch (error) {
+                console.error('Error saving comics:', error);
+                updateStorageStatus('❌ Save failed');
+                return false;
+            }
+        }
+
+        function updateStorageStatus(message) {
+            const status = document.getElementById('storageStatus');
+            status.textContent = message;
+            setTimeout(() => {
+                status.textContent = '💾 Ready';
+            }, 3000);
+        }
+
+        function getDefaultComics() {
+            return [
+                { 
+                    id: 1, 
+                    title: 'Hero\'s Journey', 
+                    genre: 'Action', 
+                    rating: '★★★★★', 
+                    thumbnail: null,
+                    color: '#ff6b6b', 
+                    description: 'Follow the epic adventure of a young hero discovering their destiny.',
+                    pages: [],
+                    publishedBy: 'system'
+                },
+                { 
+                    id: 2, 
+                    title: 'Love in Tokyo', 
+                    genre: 'Romance', 
+                    rating: '★★★★☆', 
+                    thumbnail: null,
+                    color: '#ff8e53', 
+                    description: 'A heartwarming story of two souls finding love in Tokyo.',
+                    pages: [],
+                    publishedBy: 'system'
+                },
+                { 
+                    id: 3, 
+                    title: 'Dragon Quest', 
+                    genre: 'Fantasy', 
+                    rating: '★★★★★', 
+                    thumbnail: null,
+                    color: '#4d9de0', 
+                    description: 'Embark on a legendary quest to defeat the ancient dragon.',
+                    pages: [],
+                    publishedBy: 'system'
+                }
+            ];
+        }
+
+        function generateId() {
+            return Date.now() + Math.floor(Math.random() * 1000);
+        }
+
+        function renderComics(filter = 'all') {
+            const grid = document.getElementById('comicGrid');
+            grid.innerHTML = '';
+            
+            const filteredComics = filter === 'all' 
+                ? comics 
+                : comics.filter(c => c.genre.toLowerCase() === filter);
+
+            if (filteredComics.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <h3>No Comics Found</h3>
+                        <p>No comics match your selected genre. Try publishing your own comic!</p>
+                        <button class="publish-btn" onclick="openPublishModal()">Publish Your First Comic</button>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredComics.forEach((comic, index) => {
+                const card = document.createElement('div');
+                card.className = 'comic-card';
+                card.style.animation = `fadeIn 0.5s ease ${index * 0.1}s both`;
+                
+                let thumbnailContent = '';
+                if (comic.thumbnail) {
+                    thumbnailContent = `<img src="${comic.thumbnail}" alt="${comic.title}">`;
+                } else {
+                    thumbnailContent = `<span style="position: relative; z-index: 1;">📚</span>`;
+                }
+                
+                card.innerHTML = `
+                    <div class="comic-img" style="background: linear-gradient(135deg, ${comic.color} 0%, ${adjustColor(comic.color, -30)} 100%)">
+                        ${thumbnailContent}
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="comic-info">
+                        <div class="comic-title">${comic.title}</div>
+                        <div class="comic-genre">${comic.genre}</div>
+                        <div class="comic-rating">${comic.rating}</div>
+                        ${comic.publishedBy === 'user' ? '<div style="color: #ffd93d; font-size: 12px; margin-top: 5px;">Your Comic</div>' : ''}
+                    </div>
+                `;
+                card.onclick = () => openComic(comic);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderMyComics() {
+            const grid = document.getElementById('myComicsGrid');
+            grid.innerHTML = '';
+            
+            const myComics = comics.filter(c => c.publishedBy === 'user');
+
+            if (myComics.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <h3>No Comics Published Yet</h3>
+                        <p>You haven't published any comics yet. Start sharing your stories with the world!</p>
+                        <button class="publish-btn" onclick="openPublishModal()">Publish Your First Comic</button>
+                    </div>
+                `;
+                return;
+            }
+
+            myComics.forEach((comic, index) => {
+                const card = document.createElement('div');
+                card.className = 'comic-card';
+                card.style.animation = `fadeIn 0.5s ease ${index * 0.1}s both`;
+                
+                let thumbnailContent = '';
+                if (comic.thumbnail) {
+                    thumbnailContent = `<img src="${comic.thumbnail}" alt="${comic.title}">`;
+                } else {
+                    thumbnailContent = `<span style="position: relative; z-index: 1;">📚</span>`;
+                }
+                
+                card.innerHTML = `
+                    <div class="comic-img" style="background: linear-gradient(135deg, ${comic.color} 0%, ${adjustColor(comic.color, -30)} 100%)">
+                        ${thumbnailContent}
+                        <div class="play-btn">▶</div>
+                    </div>
+                    <div class="comic-info">
+                        <div class="comic-title">${comic.title}</div>
+                        <div class="comic-genre">${comic.genre}</div>
+                        <div class="comic-rating">${comic.rating}</div>
+                        <div style="color: #ffd93d; font-size: 12px; margin-top: 5px;">Your Comic</div>
+                    </div>
+                `;
+                card.onclick = () => openComic(comic);
+                grid.appendChild(card);
+            });
+        }
+
+        function adjustColor(color, amount) {
+            return '#' + color.replace(/^#/, '').replace(/../g, color => ('0' + Math.min(255, Math.max(0, parseInt(color, 16) + amount)).toString(16)).substr(-2));
+        }
+
+        function filterComics(genre) {
+            currentFilter = genre;
+            renderComics(genre);
+            scrollToComics();
+        }
+
+        function scrollToComics() {
+            document.getElementById('comics').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showHome() {
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('myComicsPage').style.display = 'none';
+            document.getElementById('heroSection').style.display = 'block';
+            document.getElementById('comicPage').classList.remove('active');
+            document.getElementById('comicReader').classList.remove('active');
+            
+            const header = document.getElementById('mainHeader');
+            const footer = document.getElementById('mainFooter');
+            header.classList.remove('header-hidden');
+            footer.classList.remove('footer-hidden');
+            
+            document.body.style.overflow = 'auto';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showBrowse() {
+            showHome();
+            setTimeout(() => {
+                scrollToComics();
+            }, 100);
+        }
+
+        function showMyComics() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('myComicsPage').style.display = 'block';
+            document.getElementById('heroSection').style.display = 'none';
+            document.getElementById('comicPage').classList.remove('active');
+            document.getElementById('comicReader').classList.remove('active');
+            
+            const header = document.getElementById('mainHeader');
+            const footer = document.getElementById('mainFooter');
+            header.classList.remove('header-hidden');
+            footer.classList.remove('footer-hidden');
+            
+            document.body.style.overflow = 'auto';
+            renderMyComics();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openComic(comic) {
+            const comicPage = document.getElementById('comicPage');
+            const homePage = document.getElementById('homePage');
+            const myComicsPage = document.getElementById('myComicsPage');
+            
+            homePage.style.display = 'none';
+            myComicsPage.style.display = 'none';
+            comicPage.classList.add('active');
+            
+            let coverContent = '';
+            if (comic.thumbnail) {
+                coverContent = `<img src="${comic.thumbnail}" alt="${comic.title}">`;
+            } else {
+                coverContent = '📚';
+            }
+            
+            comicPage.innerHTML = `
+                <button class="back-btn" onclick="${comic.publishedBy === 'user' ? 'showMyComics()' : 'showHome()'}">← Back</button>
+                <div class="comic-detail">
+                    <div class="comic-cover" style="background: linear-gradient(135deg, ${comic.color} 0%, ${adjustColor(comic.color, -30)} 100%)">
+                        ${coverContent}
+                    </div>
+                    <div class="comic-details">
+                        <h1>${comic.title}</h1>
+                        <div class="comic-meta">
+                            <span>📚 ${comic.genre}</span>
+                            <span>⭐ ${comic.rating}</span>
+                            ${comic.publishedBy === 'user' ? '<span style="color: #ffd93d;">✨ Your Comic</span>' : ''}
+                        </div>
+                        <p class="comic-description">${comic.description}</p>
+                        <button class="read-btn" onclick="startReading(${comic.id})">Start Reading</button>
+                    </div>
+                </div>
+            `;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startReading(comicId) {
+            const comic = comics.find(c => c.id === comicId);
+            const comicReader = document.getElementById('comicReader');
+            const header = document.getElementById('mainHeader');
+            const footer = document.getElementById('mainFooter');
+            
+            header.classList.add('header-hidden');
+            footer.classList.add('footer-hidden');
+            
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('myComicsPage').style.display = 'none';
+            document.getElementById('comicPage').classList.remove('active');
+            
+            comicReader.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            if (!comic.pages || comic.pages.length === 0) {
+                comicReader.innerHTML = `
+                    <button class="exit-reader-btn" onclick="showHome()">← Exit Reader</button>
+                    <div style="text-align: center; padding: 50px; color: white;">
+                        <h2>No Pages Available</h2>
+                        <p>This comic doesn't have any pages uploaded yet.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let pagesHTML = '';
+            comic.pages.forEach((page, index) => {
+                pagesHTML += `<img src="${page}" alt="Page ${index + 1}" class="comic-page-img">`;
+            });
+            
+            comicReader.innerHTML = `
+                <button class="exit-reader-btn" onclick="${comic.publishedBy === 'user' ? 'showMyComics()' : 'showHome()'}">← Exit Reader</button>
+                <div class="comic-pages">
+                    ${pagesHTML}
+                </div>
+                <div class="scroll-indicator" id="scrollIndicator">Scroll to read</div>
+            `;
+            
+            const scrollIndicator = document.getElementById('scrollIndicator');
+            let scrollTimeout;
+            
+            comicReader.addEventListener('scroll', function() {
+                clearTimeout(scrollTimeout);
+                scrollIndicator.classList.remove('hidden');
+                
+                scrollTimeout = setTimeout(function() {
+                    scrollIndicator.classList.add('hidden');
+                }, 2000);
+            });
+            
+            setTimeout(function() {
+                scrollIndicator.classList.add('hidden');
+            }, 3000);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openPublishModal() {
+            document.getElementById('publishModal').style.display = 'block';
+        }
+
+        function closePublishModal() {
+            document.getElementById('publishModal').style.display = 'none';
+            document.getElementById('comicTitle').value = '';
+            document.getElementById('comicGenre').value = '';
+            document.getElementById('comicDescription').value = '';
+            document.getElementById('thumbnailFileName').textContent = 'No file selected';
+            document.getElementById('pagesFileName').textContent = 'No files selected';
+            thumbnailFile = null;
+            pageFiles = [];
+        }
+
+        function handleThumbnailUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (!file.type.match('image.*')) {
+                    alert('Please upload an image file for the thumbnail.');
+                    return;
+                }
+                
+                thumbnailFile = file;
+                document.getElementById('thumbnailFileName').textContent = file.name;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    thumbnailFile.dataUrl = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handlePagesUpload(event) {
+            const files = Array.from(event.target.files);
+            if (files.length > 0) {
+                const nonImageFiles = files.filter(file => !file.type.match('image.*'));
+                if (nonImageFiles.length > 0) {
+                    alert('Please upload only image files for comic pages.');
+                    return;
+                }
+                
+                pageFiles = files;
+                document.getElementById('pagesFileName').textContent = `${files.length} image file(s) selected`;
+                
+                files.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        file.dataUrl = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        function publishComic(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('comicTitle').value;
+            const genre = document.getElementById('comicGenre').value;
+            const description = document.getElementById('comicDescription').value;
+            
+            if (!thumbnailFile) {
+                alert('Please upload a thumbnail image for your comic.');
+                return;
+            }
+            
+            if (pageFiles.length === 0) {
+                alert('Please upload at least one page for your comic.');
+                return;
+            }
+
+            const colors = ['#ff6b6b', '#ff8e53', '#4d9de0', '#6bcf7f', '#a29bfe'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const newComic = {
+                id: generateId(),
+                title: title,
+                genre: genre,
+                rating: '★★★★★',
+                thumbnail: thumbnailFile.dataUrl,
+                color: randomColor,
+                description: description,
+                pages: pageFiles.map(file => file.dataUrl),
+                publishedBy: 'user',
+                createdAt: new Date().toISOString()
+            };
+            
+            comics.unshift(newComic);
+            
+            // 🔥 THIS IS THE KEY FIX - SAVE IMMEDIATELY AFTER ADDING
+            if (saveComicsToStorage()) {
+                renderComics(currentFilter);
+                closePublishModal();
+                
+                alert(`🎉 Success! Your comic "${title}" has been published!\n\nIt will NEVER vanish on refresh!`);
+                showMyComics();
+            } else {
+                alert('❌ Failed to save comic. Please try with smaller images.');
+                comics = comics.filter(c => c.id !== newComic.id);
+            }
+        }
+
+        // 🔥 INITIALIZE WHEN PAGE LOADS
+        document.addEventListener('DOMContentLoaded', function() {
+            loadComicsFromStorage();
+            renderComics();
+            console.log('Comics loaded:', comics);
+        });
+
+    </script>
+</body>
+</html>
